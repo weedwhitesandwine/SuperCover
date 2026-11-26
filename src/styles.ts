@@ -2,15 +2,7 @@
 export type Style = {id: string; name: string; group: "plain" | "pattern"; shade?: number; bg?: any; thumb?: any; text: "white" | "black"; label: "none" | "band" | "box"};
 export const STYLES: Style[] = [
   {id: 'black', name: 'Black', group: 'plain', shade: 0, text: 'white', label: 'none'},
-  {id: 'grey17', name: 'Charcoal 1', group: 'plain', shade: 17, text: 'white', label: 'none'},
-  {id: 'grey34', name: 'Charcoal 2', group: 'plain', shade: 34, text: 'white', label: 'none'},
-  {id: 'grey51', name: 'Charcoal 3', group: 'plain', shade: 51, text: 'white', label: 'none'},
-  {id: 'grey68', name: 'Dark grey', group: 'plain', shade: 68, text: 'white', label: 'none'},
-  {id: 'grey85', name: 'Slate 1', group: 'plain', shade: 85, text: 'white', label: 'none'},
-  {id: 'grey102', name: 'Slate 2', group: 'plain', shade: 102, text: 'white', label: 'none'},
   {id: 'grey119', name: 'Mid grey', group: 'plain', shade: 119, text: 'white', label: 'none'},
-  {id: 'grey136', name: 'Stone 1', group: 'plain', shade: 136, text: 'white', label: 'none'},
-  {id: 'grey153', name: 'Stone 2', group: 'plain', shade: 153, text: 'white', label: 'none'},
   {id: 'grey187', name: 'Light grey', group: 'plain', shade: 187, text: 'black', label: 'none'},
   {id: 'grey221', name: 'Pale grey', group: 'plain', shade: 221, text: 'black', label: 'none'},
   {id: 'white', name: 'White', group: 'plain', shade: 255, text: 'black', label: 'none'},

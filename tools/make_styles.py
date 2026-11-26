@@ -390,11 +390,8 @@ def scatter(motif, dark=True, size=60, step=170, tilt=25, ground_needed=False, m
 # ---------------------------------------------------------------- the list
 # label: 'none' | 'band' | 'box'; text: 'white' | 'black'
 PLAIN = [
-    ('black', 'Black', 0), ('grey17', 'Charcoal 1', 17), ('grey34', 'Charcoal 2', 34),
-    ('grey51', 'Charcoal 3', 51), ('grey68', 'Dark grey', 68), ('grey85', 'Slate 1', 85),
-    ('grey102', 'Slate 2', 102), ('grey119', 'Mid grey', 119), ('grey136', 'Stone 1', 136),
-    ('grey153', 'Stone 2', 153), ('grey187', 'Light grey', 187), ('grey221', 'Pale grey', 221),
-    ('white', 'White', 255),
+    ('black', 'Black', 0), ('grey119', 'Mid grey', 119), ('grey187', 'Light grey', 187),
+    ('grey221', 'Pale grey', 221), ('white', 'White', 255),
 ]
 PATTERNS = [
     ('marble-black', 'Marble (black)', lambda: marble(True), 'white', 'band'),
