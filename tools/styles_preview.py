@@ -51,27 +51,32 @@ def uri(img):
     return 'data:image/png;base64,' + base64.b64encode(b.getvalue()).decode()
 
 
-plain = [(name, uri(cover(shade, 'white' if shade <= 153 else 'black', 'none'))) for _, name, shade in ms.PLAIN]
-pat = []
-for sid, name, _, txt, label in ms.PATTERNS:
-    bg = Image.open(os.path.join(HERE, '..', 'assets', 'bg', f'{sid}.png'))
-    pat.append((name, uri(cover(bg, txt, label))))
+def main(out_path):
+    plain = [(name, uri(cover(shade, 'white' if shade <= 153 else 'black', 'none'))) for _, name, shade in ms.PLAIN]
+    pat = []
+    for sid, name, _, txt, label in ms.PATTERNS:
+        bg = Image.open(os.path.join(HERE, '..', 'assets', 'bg', f'{sid}.png'))
+        pat.append((name, uri(cover(bg, txt, label))))
 
-css = ('body{background:#fff;color:#000;font:17px system-ui,sans-serif;margin:0;padding:24px}'
-       'h1{font-size:28px;margin:0 0 6px}h2{font-size:22px;margin:32px 0 12px}p{margin:0 0 16px;max-width:62em}'
-       '.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:22px}'
-       'figure{margin:0}img{width:100%;border:1px solid #888;display:block}'
-       'figcaption{margin-top:8px;font-size:17px}b{font-size:19px;margin-right:8px}')
-out = [f'<!doctype html><meta charset="utf-8"><title>SuperCover styles</title><style>{css}</style>',
-       '<h1>SuperCover styles</h1>',
-       f'<p>{len(plain)} plain and {len(pat)} patterned backgrounds, every one snapped to the tablet\'s 16 greys. '
-       'Patterns get a solid band or label box behind the words so they stay readable; in the plugin you can switch '
-       'the band, box or nothing, and white or black text, on any style.</p>']
-n = 0
-for title, items in (('Plain', plain), ('Patterns', pat)):
-    out.append(f'<h2>{title}</h2><div class="g">')
-    for name, u in items:
-        n += 1
-        out.append(f'<figure><img src="{u}" alt=""><figcaption><b>{n}</b>{name}</figcaption></figure>')
-    out.append('</div>')
-open(sys.argv[1], 'w').write('\n'.join(out))
+    css = ('body{background:#fff;color:#000;font:17px system-ui,sans-serif;margin:0;padding:24px}'
+           'h1{font-size:28px;margin:0 0 6px}h2{font-size:22px;margin:32px 0 12px}p{margin:0 0 16px;max-width:62em}'
+           '.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:22px}'
+           'figure{margin:0}img{width:100%;border:1px solid #888;display:block}'
+           'figcaption{margin-top:8px;font-size:17px}b{font-size:19px;margin-right:8px}')
+    out = [f'<!doctype html><meta charset="utf-8"><title>SuperCover styles</title><style>{css}</style>',
+           '<h1>SuperCover styles</h1>',
+           f'<p>{len(plain)} plain and {len(pat)} patterned backgrounds, every one snapped to the tablet\'s 16 greys. '
+           'Patterns get a solid band or label box behind the words so they stay readable; in the plugin you can switch '
+           'the band, box or nothing, and white or black text, on any style.</p>']
+    n = 0
+    for title, items in (('Plain', plain), ('Patterns', pat)):
+        out.append(f'<h2>{title}</h2><div class="g">')
+        for name, u in items:
+            n += 1
+            out.append(f'<figure><img src="{u}" alt=""><figcaption><b>{n}</b>{name}</figcaption></figure>')
+        out.append('</div>')
+    open(out_path, 'w').write('\n'.join(out))
+
+
+if __name__ == '__main__':
+    main(sys.argv[1])
