@@ -181,6 +181,7 @@ function Settings({all, hidden, onChange, onDone}: {all: Choice[]; hidden: strin
         <Btn primary label="Done" onPress={onDone} />
       </View>
       <ScrollView style={{flex: 1}}>
+      <Text style={st.tip}>Tip: if the backgrounds look too dark, refresh the screen and the shades and patterns will show clearly.</Text>
       <Text style={st.p}>
         Ticked styles show on the cover screen. {all.length - hidden.length} of {all.length} are on. Add your own backgrounds by putting pictures in MyStyle/SuperCover/Backgrounds.
       </Text>
@@ -358,6 +359,7 @@ export default function App(): React.JSX.Element {
       </View>
 
       <ScrollView style={{flex: 1}} keyboardShouldPersistTaps="handled">
+      <Text style={st.tip}>Tip: if the backgrounds look too dark, refresh the screen and the shades and patterns will show clearly.</Text>
       <View style={{flexDirection: 'row'}}>
         <View style={{width: pw, height: Math.round(pw * page.height / page.width), borderWidth: 1, borderColor: INK, marginRight: 20}}>
           {preview ? <Image source={{uri: `file://${preview}`}} style={{flex: 1}} resizeMode="contain" fadeDuration={0} /> : <Text style={[st.p, {margin: 12}]}>{ready ? 'Drawing…' : 'Starting…'}</Text>}
@@ -436,6 +438,7 @@ const st = StyleSheet.create({
   title: {fontSize: 34, fontWeight: '700', color: INK, flex: 1},
   h2: {fontSize: 24, fontWeight: '700', color: INK, marginBottom: 8, marginTop: 6},
   p: {fontSize: 21, color: INK, marginBottom: 10},
+  tip: {fontSize: 20, color: INK, borderWidth: 2, borderColor: INK, borderRadius: 10, padding: 12, marginBottom: 14},
   path: {fontSize: 24, fontWeight: '600', color: INK, marginBottom: 10},
   label: {fontSize: 20, color: INK, fontWeight: '600', marginBottom: 4, marginRight: 8},
   input: {minHeight: 56, fontSize: 22, borderWidth: 2, borderColor: INK, borderRadius: 10, paddingHorizontal: 12, color: INK},

@@ -9,7 +9,7 @@ Type a title and two small lines, pick a background, choose white or black lette
 ## Features
 
 - **Live preview** that redraws a moment after you stop typing.
-- **37 built-in backgrounds**: 5 plain (black, mid grey, light grey, pale grey and white) and 32 patterns, including marble, composition book, paisley, polka dots, shamrocks, hearts, card suits, houndstooth, plaid, gingham, herringbone, chevron, waves, contour map, honeycomb, fish scales, art deco fans, stars, mosaic, daisies, snowflakes, moons, leaves and more.
+- **45 built-in backgrounds**: 13 plain (black, white and greys, each on one of the screen's 16 grey levels) and 32 patterns, including marble, composition book, paisley, polka dots, shamrocks, hearts, card suits, houndstooth, plaid, gingham, herringbone, chevron, waves, contour map, honeycomb, fish scales, art deco fans, stars, mosaic, daisies, snowflakes, moons, leaves and more.
 - **Your own backgrounds**: put pictures (PNG, JPG or WEBP) in `MyStyle/SuperCover/Backgrounds` and they appear as styles.
 - **Styles screen**: tick which styles show on the cover screen, or use Show all / Plain only / Patterns only.
 - **Lettering**: Jost Bold titles with wide spacing, CAPITALS or as typed; long titles shrink to fit.
@@ -25,6 +25,10 @@ Type a title and two small lines, pick a background, choose white or black lette
 Allow file access when asked: SuperCover needs it to save covers and read your own backgrounds. It never uses the internet.
 
 Needs Chauvet firmware with plugin support (3.29 or newer).
+
+## Tip
+
+E-ink screens can show the background previews darker than they are, so dark greys and fine patterns may look plain black at first. Refresh the screen and they show clearly.
 
 ## Settings file
 

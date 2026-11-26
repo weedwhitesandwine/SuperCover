@@ -101,7 +101,7 @@ def hero():
 
     # 2: pick
     step(d, 2, 'Pick a background', L, 1060)
-    picks = ['black', 'grey119', 'white', 'marble-black', 'paisley-black', 'houndstooth', 'hearts-white', 'plaid']
+    picks = ['black', 'grey68', 'white', 'marble-black', 'paisley-black', 'houndstooth', 'hearts-white', 'plaid']
     tw, gap = 165, 22
     for i, sid in enumerate(picks):
         x, y = L + 90 + i * (tw + gap), 1150
@@ -109,7 +109,7 @@ def hero():
         sel = sid == 'marble-black'
         d.rectangle((x - (9 if sel else 2), y - (9 if sel else 2), x + tw + (8 if sel else 1), y + round(tw * 4 / 3) + (8 if sel else 1)),
                     outline=(0, 0, 0), width=10 if sel else 2)
-    centred(d, '37 built in, or use your own pictures', SEMI, 44, L + 90 + (len(picks) * (tw + gap) - gap) / 2, 1460, (0, 0, 0))
+    centred(d, '45 built in, or use your own pictures', SEMI, 44, L + 90 + (len(picks) * (tw + gap) - gap) / 2, 1460, (0, 0, 0))
     arrow(d, W / 2, 1490, 1580)
 
     cov = make('marble-black', 'WORK', 'NOTES', 'Digital Memo Book', 'Made for Ideas')
@@ -151,7 +151,7 @@ def labels():
     items = [
         (make('marble-black', 'WORK', 'NOTES', 'Digital Memo Book', 'Made for Ideas', 'white', 'band'), 'Band'),
         (make('plaid', 'TRAVEL', 'NOTES', 'Digital Memo Book', 'Made for Ideas', 'black', 'box'), 'Box'),
-        (make('grey119', 'IDEA', 'NOTES', 'Digital Memo Book', 'Made for Ideas', 'white', 'none'), 'Nothing'),
+        (make('grey34', 'IDEA', 'NOTES', 'Digital Memo Book', 'Made for Ideas', 'white', 'none'), 'Nothing'),
         (make('white', 'STUDY', 'NOTES', 'Digital Memo Book', 'Made for Ideas', 'black', 'none'), 'Black letters'),
     ]
     cw = 620
@@ -167,7 +167,7 @@ def main(out):
     os.makedirs(out, exist_ok=True)
     hero().save(os.path.join(out, 'SuperCover 1 hero.png'), optimize=True)
     plain = [(sid, WORDS[i % len(WORDS)], 'NOTES') for i, (sid, _, _) in enumerate(ms.PLAIN)]
-    grid('PLAIN', '5 shades from black to white', plain, 3).save(os.path.join(out, 'SuperCover 2 plain.png'), optimize=True)
+    grid('PLAIN', '13 shades from black to white', plain, 4).save(os.path.join(out, 'SuperCover 2 plain.png'), optimize=True)
     pats = [(sid, WORDS[i % len(WORDS)], 'NOTES') for i, (sid, *_r) in enumerate(ms.PATTERNS)]
     grid('PATTERNS', '32 patterns, from marble and paisley to hearts and plaid', pats, 6).save(os.path.join(out, 'SuperCover 3 patterns.png'), optimize=True)
     labels().save(os.path.join(out, 'SuperCover 4 your look.png'), optimize=True)

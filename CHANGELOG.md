@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.4 (2026-11-26)
+
+All 45 backgrounds are back: the dark shades only looked black until the e-ink screen was refreshed. A tip at the top of the cover and Styles screens says so.
+
 ## 0.1.3 (2026-11-26)
 
 Eight plain shades removed that looked the same as black on e-ink (Charcoal 1–3, Dark grey, Slate 1–2, Stone 1–2). 37 backgrounds: 5 plain, 32 patterns.

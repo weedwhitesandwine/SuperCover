@@ -6,8 +6,8 @@
   "iconPath": "assets/icon.png",
   "desc": "SuperCover makes notebook covers on your Supernote. Type a title and two small lines, pick a background (plain black, white and greys, or one of many patterns), choose white or black lettering and a label band or box, and save it to any folder. Turn styles on or off in Settings, and add your own backgrounds by putting pictures in MyStyle/SuperCover/Backgrounds.\n\nOpen it from the plugin button in the toolbar of a note or document.\n\nNeeds file access to save covers and read your own backgrounds. No internet.\n\nLettering: Jost by indestructible type*, SIL Open Font License 1.1.",
   "author": "weedwhitesandwine",
-  "versionName": "0.1.3",
-  "versionCode": "4",
+  "versionName": "0.1.4",
+  "versionCode": "5",
   "uses-permissions": [
     "plugin.permission.FILE:READ",
     "plugin.permission.FILE:WRITE"
