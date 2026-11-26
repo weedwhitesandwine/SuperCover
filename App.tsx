@@ -166,7 +166,8 @@ function FolderPicker({start, onPick, onCancel}: {start: string; onPick: (p: str
 // ------------------------------------------------------------------ settings
 function Settings({all, hidden, onChange, onDone}: {all: Choice[]; hidden: string[]; onChange: (h: string[]) => void; onDone: () => void}) {
   const {width} = useWindowDimensions();
-  const size = Math.floor((width - 56) / 6) - 18;
+  const cols = width > 800 ? 4 : 3;
+  const size = Math.floor((width - 56) / cols) - 18;
   const toggle = (id: string) => onChange(hidden.includes(id) ? hidden.filter(h => h !== id) : [...hidden, id]);
   const groups: [string, Choice[]][] = [
     ['Plain', all.filter(s => s.group === 'plain')],
@@ -347,7 +348,7 @@ export default function App(): React.JSX.Element {
     );
 
   const pw = Math.min(Math.round(width * 0.36), 380);
-  const sw = Math.floor((width - 56) / 7) - 18;
+  const sw = Math.floor((width - 56) / (width > 800 ? 4 : 3)) - 18;
   return (
     <View style={st.wrap}>
       <View style={st.bar}>
@@ -443,7 +444,7 @@ const st = StyleSheet.create({
   btn: {borderWidth: 2, borderColor: INK, borderRadius: 10, paddingHorizontal: 18, paddingVertical: 10, marginLeft: 10, minHeight: 52, justifyContent: 'center'},
   btnSmall: {paddingHorizontal: 12, paddingVertical: 6, minHeight: 44, marginLeft: 0, marginRight: 8},
   btnText: {fontSize: 21, color: INK, fontWeight: '600'},
-  swName: {fontSize: 16, color: INK, marginTop: 4},
+  swName: {fontSize: 19, color: INK, marginTop: 4},
   tick: {position: 'absolute', right: 4, top: 4, width: 36, height: 36, borderWidth: 2, borderColor: INK, borderRadius: 18, alignItems: 'center', justifyContent: 'center'},
   folderRow: {minHeight: 64, justifyContent: 'center', borderBottomWidth: 1, borderColor: '#bbbbbb'},
   folderText: {fontSize: 23, color: INK},

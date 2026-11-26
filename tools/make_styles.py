@@ -438,7 +438,18 @@ def star(d, cx, cy, R, ink, a0):
     d.polygon(pts, fill=ink)
 
 
+def thumb(img):
+    """Preview = a close-up: the middle 960 x 1280 of the page at half size, so thin lines stay visible."""
+    l, t = (W - 960) // 2, (H - 1280) // 2
+    return img.crop((l, t, l + 960, t + 1280)).resize((480, 640), Image.LANCZOS)
+
+
 def main():
+    if os.environ.get('THUMBS_ONLY') == '1':          # remake previews from the pictures already drawn
+        for sid, *_r in PATTERNS:
+            im = Image.open(os.path.join(ROOT, 'assets', 'bg', f'{sid}.png')).convert('L')
+            thumb(im).save(os.path.join(ROOT, 'assets', 'thumbs', f'{sid}.png'), optimize=True)
+        return
     import sys
     only = set(sys.argv[1:])
     os.makedirs(os.path.join(ROOT, 'assets', 'bg'), exist_ok=True)
@@ -454,7 +465,7 @@ def main():
             print('drawing', sid, flush=True)
             img = fn()
             img.convert('P', palette=Image.ADAPTIVE, colors=16).save(bg, optimize=True)
-            img.resize((240, 320), Image.LANCZOS).save(os.path.join(ROOT, 'assets', 'thumbs', f'{sid}.png'), optimize=True)
+            thumb(img).save(os.path.join(ROOT, 'assets', 'thumbs', f'{sid}.png'), optimize=True)
         lines.append(f"  {{id: '{sid}', name: '{name}', group: 'pattern', bg: require('../assets/bg/{sid}.png'), thumb: require('../assets/thumbs/{sid}.png'), text: '{text}', label: '{label}'}},")
     lines.append('];')
     open(os.path.join(ROOT, 'src', 'styles.ts'), 'w').write('\n'.join(lines) + '\n')
