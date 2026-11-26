@@ -179,6 +179,7 @@ function Settings({all, hidden, onChange, onDone}: {all: Choice[]; hidden: strin
         <Text style={st.title}>Styles</Text>
         <Btn primary label="Done" onPress={onDone} />
       </View>
+      <ScrollView style={{flex: 1}}>
       <Text style={st.p}>
         Ticked styles show on the cover screen. {all.length - hidden.length} of {all.length} are on. Add your own backgrounds by putting pictures in MyStyle/SuperCover/Backgrounds.
       </Text>
@@ -187,7 +188,7 @@ function Settings({all, hidden, onChange, onDone}: {all: Choice[]; hidden: strin
         <Btn small label="Plain only" onPress={() => onChange(all.filter(s => s.group !== 'plain').map(s => s.id))} />
         <Btn small label="Patterns only" onPress={() => onChange(all.filter(s => s.group === 'plain').map(s => s.id))} />
       </View>
-      <ScrollView style={{flex: 1, marginTop: 8}}>
+      <View style={{marginTop: 8}}>
         {groups.map(([name, list]) =>
           list.length === 0 ? null : (
             <View key={name}>
@@ -200,6 +201,8 @@ function Settings({all, hidden, onChange, onDone}: {all: Choice[]; hidden: strin
             </View>
           ),
         )}
+      </View>
+      <View style={{height: 40}} />
       </ScrollView>
     </View>
   );
@@ -353,6 +356,7 @@ export default function App(): React.JSX.Element {
         <Btn label="Close" onPress={() => PluginManager.closePluginView()} />
       </View>
 
+      <ScrollView style={{flex: 1}} keyboardShouldPersistTaps="handled">
       <View style={{flexDirection: 'row'}}>
         <View style={{width: pw, height: Math.round(pw * page.height / page.width), borderWidth: 1, borderColor: INK, marginRight: 20}}>
           {preview ? <Image source={{uri: `file://${preview}`}} style={{flex: 1}} resizeMode="contain" fadeDuration={0} /> : <Text style={[st.p, {margin: 12}]}>{ready ? 'Drawing…' : 'Starting…'}</Text>}
@@ -382,14 +386,14 @@ export default function App(): React.JSX.Element {
       </View>
 
       <Text style={[st.h2, {marginTop: 10}]}>Background: {style.name}</Text>
-      <ScrollView style={{flex: 1, borderTopWidth: 2, borderBottomWidth: 2, borderColor: INK, paddingTop: 10}}>
+      <View style={{borderTopWidth: 2, borderBottomWidth: 2, borderColor: INK, paddingTop: 10}}>
         <View style={st.grid}>
           {visible.map(s => (
             <Swatch key={s.id} s={s} size={sw} selected={s.id === style.id} onPress={() => pick(s)} />
           ))}
           {visible.length === 0 && <Text style={st.p}>Every style is switched off. Tap Styles to turn some on.</Text>}
         </View>
-      </ScrollView>
+      </View>
 
       <View style={[st.row, {marginTop: 10}]}>
         <Text style={st.label}>File name </Text>
@@ -419,6 +423,8 @@ export default function App(): React.JSX.Element {
         </View>
       ) : null}
       {msg ? <Text style={st.p}>{msg}</Text> : null}
+      <View style={{height: 40}} />
+      </ScrollView>
     </View>
   );
 }
