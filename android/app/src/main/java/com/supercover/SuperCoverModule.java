@@ -86,7 +86,11 @@ public class SuperCoverModule extends ReactContextBaseJavaModule {
 
     @ReactMethod
     public void deleteFile(String path, Promise promise) {
-        promise.resolve(new File(path).delete());
+        try {
+            promise.resolve(new File(path).delete());
+        } catch (Throwable e) {
+            promise.resolve(false);
+        }
     }
 
     private static Paint paint(Typeface tf, float size, float spacingPx, int colour) {
@@ -196,14 +200,27 @@ public class SuperCoverModule extends ReactContextBaseJavaModule {
             File out = new File(stripScheme(outPath));
             File dir = out.getParentFile();
             if (dir != null && !dir.exists() && !dir.mkdirs()) throw new IllegalStateException("cannot make folder " + dir);
-            // Written straight to the file, new or existing. The plugin host does not let
-            // plugins delete or rename files without FILE:DELETE, so no temporary file.
+            // Replacing: delete the old file first so the new one is a new file. The tablet keeps
+            // its own copy of a template or cover under the file's id, and a file written over in
+            // place keeps its id, so the tablet would go on showing the old picture. Deleting needs
+            // FILE:DELETE; without it the file is written over in place.
+            boolean fresh = true;
+            if (out.exists()) {
+                try {
+                    fresh = out.delete();
+                } catch (SecurityException e) {
+                    fresh = false;
+                }
+            }
             try (FileOutputStream fos = new FileOutputStream(out, false)) {
                 bmp.compress(Bitmap.CompressFormat.PNG, 100, fos);
                 fos.getFD().sync();
             }
             bmp.recycle();
-            promise.resolve(out.getPath());
+            WritableMap res = Arguments.createMap();
+            res.putString("path", out.getPath());
+            res.putBoolean("fresh", fresh);
+            promise.resolve(res);
         } catch (Throwable e) {
             promise.reject("RENDER_FAILED", e.getClass().getSimpleName() + ": " + e.getMessage(), e);
         }
@@ -273,12 +290,10 @@ public class SuperCoverModule extends ReactContextBaseJavaModule {
             File f = new File(path);
             File dir = f.getParentFile();
             if (dir != null && !dir.exists()) dir.mkdirs();
-            File tmp = new File(path + ".part");
-            try (FileOutputStream fos = new FileOutputStream(tmp)) {
+            // written straight to the file: plugins may not delete or rename files
+            try (FileOutputStream fos = new FileOutputStream(f, false)) {
                 fos.write(text.getBytes(java.nio.charset.StandardCharsets.UTF_8));
             }
-            if (f.exists()) f.delete();
-            if (!tmp.renameTo(f)) throw new IllegalStateException("cannot save " + path);
             promise.resolve(true);
         } catch (Throwable e) {
             promise.reject("WRITE_FAILED", e.getClass().getSimpleName() + ": " + e.getMessage(), e);

@@ -21,11 +21,12 @@ type Config = {hidden: string[]; folder: string};
 type Choice = Style & {path?: string};
 
 async function grant(): Promise<boolean> {
-  for (const p of ['plugin.permission.FILE:READ', 'plugin.permission.FILE:WRITE']) {
+  // read and write are needed; delete is optional (it lets a replaced file show at once)
+  for (const p of ['plugin.permission.FILE:READ', 'plugin.permission.FILE:WRITE', 'plugin.permission.FILE:DELETE']) {
     try {
       if ((await PluginManager.hasPermission(p)) === 1) continue;
-      const r = await PluginManager.requestPermission(p, 'SuperCover saves your covers and reads your own backgrounds.');
-      if (r !== 1 && r !== 2) return false;
+      const r = await PluginManager.requestPermission(p, 'SuperCover saves your covers, reads your own backgrounds, and replaces old covers when you save over them.');
+      if (r !== 1 && r !== 2 && !p.endsWith('DELETE')) return false;
     } catch {
       /* older firmware has no permission API */
     }
@@ -300,7 +301,8 @@ export default function App(): React.JSX.Element {
     if (!ready) return;
     const timer = setTimeout(async () => {
       const n = ++seq.current;
-      const out = `${cache.current}/preview-${n}.png`;
+      // own, never-reused names: plugins share one cache folder and the screen keeps pictures by name
+      const out = `${cache.current}/supercover-${Date.now()}-${n}.png`;
       try {
         await N.render(await spec(Math.round(page.width / 4), Math.round(page.height / 4)), out);
         if (n !== seq.current) return;
@@ -333,8 +335,12 @@ export default function App(): React.JSX.Element {
     setBusy(true);
     try {
       if (!(await grant())) throw new Error('file access was not allowed');
-      await N.render(await spec(page.width, page.height), target);
-      setMsg(`Saved: ${shown(target)}`);
+      const r = await N.render(await spec(page.width, page.height), target);
+      setMsg(
+        r?.fresh === false
+          ? `Saved: ${shown(target)}. The tablet may keep showing the old cover: allow SuperCover to delete files (Settings → Apps → Plugins) so replacing works fully.`
+          : `Saved: ${shown(target)}`,
+      );
     } catch (e: any) {
       setMsg(`Could not save: ${e?.message ?? e}`);
     }

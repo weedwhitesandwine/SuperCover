@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.1 (2026-11-27)
+
+- Settings are saved again: hidden backgrounds and the save folder were lost after the first save, because the tablet does not let plugins replace a file by deleting it
+- The preview can no longer show a picture from another plugin
+- Replacing a cover now makes it a new file, so the tablet shows the new cover straight away instead of a copy it kept of the old one (asks for permission to delete files; without it the cover is written over in place)
+
 ## 1.1.0 (2026-11-27)
 
 - Save cover is now at the top, with the file name and folder, so there is no scrolling to save; "already exists" and "Saved" show there too
