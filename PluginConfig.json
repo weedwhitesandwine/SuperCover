@@ -4,10 +4,10 @@
   "pluginID": "hudu4ww4ab35o4js",
   "jsMainPath": "index",
   "iconPath": "assets/icon.png",
-  "desc": "SuperCover makes notebook covers on your Supernote. Type a title and two small lines, pick a background (plain black, white and greys, or one of many patterns), choose white or black lettering and a label band or box, and save it to any folder. Turn styles on or off in Settings, and add your own backgrounds by putting pictures in MyStyle/SuperCover/Backgrounds.\n\nOpen it from the plugin button in the toolbar of a note or document.\n\nNeeds file access to save covers and read your own backgrounds. No internet.\n\nLettering: Jost by indestructible type*, SIL Open Font License 1.1.",
+  "desc": "SuperCover makes notebook covers on your Supernote. Type a title and two small lines, pick a background (plain black, white and greys, or one of many patterns), choose white or black lettering and a full-width band or box behind the title (black or white, framed or not), and save it to any folder. Choose which backgrounds show with Edit list, and add your own backgrounds by putting pictures in MyStyle/SuperCover/Backgrounds.\n\nOpen it from the plugin button in the toolbar of a note or document.\n\nNeeds file access to save covers and read your own backgrounds. No internet.\n\nLettering: Jost by indestructible type*, SIL Open Font License 1.1.",
   "author": "weedwhitesandwine",
-  "versionName": "1.0.0",
-  "versionCode": "6",
+  "versionName": "1.1.0",
+  "versionCode": "8",
   "uses-permissions": [
     "plugin.permission.FILE:READ",
     "plugin.permission.FILE:WRITE"

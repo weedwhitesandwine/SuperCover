@@ -116,7 +116,10 @@ public class SuperCoverModule extends ReactContextBaseJavaModule {
             String bgPath = spec.hasKey("bgPath") ? spec.getString("bgPath") : "";
             boolean white = !"black".equals(spec.getString("text"));
             String label = spec.getString("label");
-            int fg = white ? Color.WHITE : Color.BLACK, ground = white ? Color.BLACK : Color.WHITE;
+            int fg = white ? Color.WHITE : Color.BLACK;
+            // band/box colour and frame: chosen by the user (older callers: opposite of the letters, box framed)
+            int ground = spec.hasKey("ground") ? ("white".equals(spec.getString("ground")) ? Color.WHITE : Color.BLACK) : (white ? Color.BLACK : Color.WHITE);
+            boolean frame = spec.hasKey("frame") ? spec.getBoolean("frame") : "box".equals(label);
             float k = w / 1920f;
             float maxW = 1640 * k;
 
@@ -141,16 +144,26 @@ public class SuperCoverModule extends ReactContextBaseJavaModule {
             if ("band".equals(label)) {
                 fill.setColor(ground);
                 c.drawRect(0, 390 * k, w, 1450 * k, fill);
+                if (frame) {
+                    // a thick and a thin rule along the top and bottom edges
+                    fill.setColor(fg);
+                    c.drawRect(0, 402 * k, w, 410 * k, fill);
+                    c.drawRect(0, 424 * k, w, 427 * k, fill);
+                    c.drawRect(0, 1413 * k, w, 1416 * k, fill);
+                    c.drawRect(0, 1430 * k, w, 1438 * k, fill);
+                }
             } else if ("box".equals(label)) {
                 fill.setColor(ground);
                 c.drawRect(200 * k, 370 * k, 1720 * k, 1470 * k, fill);
-                Paint line = new Paint(Paint.ANTI_ALIAS_FLAG);
-                line.setStyle(Paint.Style.STROKE);
-                line.setColor(fg);
-                line.setStrokeWidth(8 * k);
-                c.drawRect(204 * k, 374 * k, 1716 * k, 1466 * k, line);
-                line.setStrokeWidth(3 * k);
-                c.drawRect(223.5f * k, 393.5f * k, 1696.5f * k, 1446.5f * k, line);
+                if (frame) {
+                    Paint line = new Paint(Paint.ANTI_ALIAS_FLAG);
+                    line.setStyle(Paint.Style.STROKE);
+                    line.setColor(fg);
+                    line.setStrokeWidth(8 * k);
+                    c.drawRect(204 * k, 374 * k, 1716 * k, 1466 * k, line);
+                    line.setStrokeWidth(3 * k);
+                    c.drawRect(223.5f * k, 393.5f * k, 1696.5f * k, 1446.5f * k, line);
+                }
                 maxW = 1380 * k;
             }
 
@@ -183,13 +196,13 @@ public class SuperCoverModule extends ReactContextBaseJavaModule {
             File out = new File(stripScheme(outPath));
             File dir = out.getParentFile();
             if (dir != null && !dir.exists() && !dir.mkdirs()) throw new IllegalStateException("cannot make folder " + dir);
-            File tmp = new File(out.getPath() + ".part");
-            try (FileOutputStream fos = new FileOutputStream(tmp)) {
+            // Written straight to the file, new or existing. The plugin host does not let
+            // plugins delete or rename files without FILE:DELETE, so no temporary file.
+            try (FileOutputStream fos = new FileOutputStream(out, false)) {
                 bmp.compress(Bitmap.CompressFormat.PNG, 100, fos);
+                fos.getFD().sync();
             }
             bmp.recycle();
-            if (out.exists() && !out.delete()) throw new IllegalStateException("cannot replace " + out);
-            if (!tmp.renameTo(out)) throw new IllegalStateException("cannot save " + out);
             promise.resolve(out.getPath());
         } catch (Throwable e) {
             promise.reject("RENDER_FAILED", e.getClass().getSimpleName() + ": " + e.getMessage(), e);

@@ -2,7 +2,7 @@
 
 Make notebook covers on your Supernote, right on the tablet.
 
-Type a title and two small lines, pick a background, choose white or black lettering and a band or label box behind the words, and save the cover as a picture in any folder. Covers come out at your device's own page size (Manta 1920 × 2560, Nomad 1404 × 1872).
+Type a title and two small lines, pick a background, choose white or black lettering, a full-width band or a box behind the words (black or white, framed or not), and save the cover as a picture in any folder. Covers come out at your device's own page size (Manta 1920 × 2560, Nomad 1404 × 1872).
 
 ![Every built-in style](docs/styles.png)
 
@@ -11,9 +11,11 @@ Type a title and two small lines, pick a background, choose white or black lette
 - **Live preview** that redraws a moment after you stop typing.
 - **45 built-in backgrounds**: 13 plain (black, white and greys, each on one of the screen's 16 grey levels) and 32 patterns, including marble, composition book, paisley, polka dots, shamrocks, hearts, card suits, houndstooth, plaid, gingham, herringbone, chevron, waves, contour map, honeycomb, fish scales, art deco fans, stars, mosaic, daisies, snowflakes, moons, leaves and more.
 - **Your own backgrounds**: put pictures (PNG, JPG or WEBP) in `MyStyle/SuperCover/Backgrounds` and they appear as styles.
-- **Styles screen**: tick which styles show on the cover screen, or use Show all / Plain only / Patterns only.
+- **Edit list**: tick which backgrounds show on the cover screen, with Show all / Hide all for each group.
+- **Your choices stay**: picking another background changes only the background, never your lettering, band or box.
 - **Lettering**: Jost Bold titles with wide spacing, CAPITALS or as typed; long titles shrink to fit.
-- **Save anywhere** the tablet lets plugins write (MyStyle, Note, Document, EXPORT, INBOX, SCREENSHOT), make new folders, and get asked before a cover is replaced. The last folder is remembered (default `MyStyle/Covers`).
+- **Save button always at the top**, next to the file name and folder.
+- **Save anywhere** the tablet lets plugins write (MyStyle, Note, Document, EXPORT, INBOX, SCREENSHOT), make new folders, and get asked before a cover is replaced (Replace writes over it). The last folder is remembered (default `MyStyle/Covers`).
 
 ## Install
 
@@ -32,7 +34,7 @@ E-ink screens can show the background previews darker than they are, so dark gre
 
 ## Settings file
 
-`MyStyle/Plugins/SuperCover/config.json` holds the styles you switched off and the last save folder.
+`MyStyle/Plugins/SuperCover/config.json` holds the backgrounds you hid and the last save folder.
 
 ## Building
 

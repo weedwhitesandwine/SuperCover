@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.0 (2026-11-27)
+
+- Save cover is now at the top, with the file name and folder, so there is no scrolling to save; "already exists" and "Saved" show there too
+- Replacing a cover works: the tablet does not let plugins delete files, so the new cover is written straight over the old one
+- Picking a background no longer resets the lettering or what is behind the title
+- Simple, separate choices: letter colour, nothing / full-width band / box behind the title, band or box colour, framed or unframed (the band can be framed too)
+- New default small lines: "Those who can, write!" and "Supernote"
+- On the Manta the preview and options stay put and only the backgrounds scroll; backgrounds show five across (four on the Nomad)
+- Styles is now "Edit list", which opens "Backgrounds to show": Show all / Hide all per group, a count of how many show, hidden ones greyed
+
 ## 1.0.0 (2026-11-26)
 
 First release.

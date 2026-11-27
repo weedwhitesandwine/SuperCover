@@ -1,7 +1,7 @@
 /**
  * SuperCover: type a title, pick a background, save a notebook cover.
- * Screens: the maker (preview, words, styles, save), Settings (which styles show),
- * and a folder picker for where covers are saved.
+ * Screens: the maker (preview, words, options, backgrounds; Save at the top),
+ * "Backgrounds to show" (which backgrounds the maker lists), and a folder picker.
  */
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {Image, NativeModules, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions} from 'react-native';
@@ -82,7 +82,7 @@ function Field({label, value, onChange, placeholder}: {label: string; value: str
 function Swatch({s, size, selected, ticked, onPress}: {s: Choice; size: number; selected?: boolean; ticked?: boolean; onPress: () => void}) {
   const h = Math.round(size * 4 / 3);
   return (
-    <Pressable onPress={onPress} style={{width: size + 8, marginRight: 10, marginBottom: 12}}>
+    <Pressable onPress={onPress} style={{width: size + 8, marginRight: 10, marginBottom: 12, opacity: ticked === false ? 0.35 : 1}}>
       <View style={{borderWidth: selected ? 5 : 1, borderColor: INK, padding: selected ? 0 : 4}}>
         {s.group === 'plain' ? (
           <View style={{width: size - 2, height: h, backgroundColor: `rgb(${s.shade},${s.shade},${s.shade})`}} />
@@ -163,48 +163,53 @@ function FolderPicker({start, onPick, onCancel}: {start: string; onPick: (p: str
   );
 }
 
-// ------------------------------------------------------------------ settings
+// ------------------------------------------------------------------ backgrounds to show
 function Settings({all, hidden, onChange, onDone}: {all: Choice[]; hidden: string[]; onChange: (h: string[]) => void; onDone: () => void}) {
   const {width} = useWindowDimensions();
-  const cols = width > 800 ? 4 : 3;
+  const cols = width > 800 ? 5 : 4;
   const size = Math.floor((width - 56) / cols) - 18;
   const toggle = (id: string) => onChange(hidden.includes(id) ? hidden.filter(h => h !== id) : [...hidden, id]);
   const groups: [string, Choice[]][] = [
-    ['Plain', all.filter(s => s.group === 'plain')],
-    ['Patterns', all.filter(s => s.group === 'pattern')],
+    ['Plain', all.filter(s => s.group === 'plain' && !s.path)],
+    ['Patterns', all.filter(s => s.group === 'pattern' && !s.path)],
     ['Your own', all.filter(s => s.path)],
   ];
+  const shownCount = all.filter(s => !hidden.includes(s.id)).length;
   return (
     <View style={st.wrap}>
       <View style={st.bar}>
-        <Text style={st.title}>Styles</Text>
+        <Text style={st.title}>Backgrounds to show</Text>
+        <Text style={[st.p, {marginBottom: 0}]}>Showing {shownCount} of {all.length}</Text>
         <Btn primary label="Done" onPress={onDone} />
       </View>
-      <ScrollView style={{flex: 1}}>
-      <Text style={st.tip}>Tip: if the backgrounds look too dark, refresh the screen and the shades and patterns will show clearly.</Text>
-      <Text style={st.p}>
-        Ticked styles show on the cover screen. {all.length - hidden.length} of {all.length} are on. Add your own backgrounds by putting pictures in MyStyle/SuperCover/Backgrounds.
-      </Text>
-      <View style={st.row}>
-        <Btn small label="Show all" onPress={() => onChange([])} />
-        <Btn small label="Plain only" onPress={() => onChange(all.filter(s => s.group !== 'plain').map(s => s.id))} />
-        <Btn small label="Patterns only" onPress={() => onChange(all.filter(s => s.group === 'plain').map(s => s.id))} />
-      </View>
-      <View style={{marginTop: 8}}>
-        {groups.map(([name, list]) =>
-          list.length === 0 ? null : (
+      <Text style={st.p}>Ticked backgrounds appear on the cover screen. Untick any you never use.</Text>
+      <ScrollView style={{flex: 1, borderTopWidth: 2, borderColor: INK}}>
+        {groups.map(([name, list]) => {
+          const on = list.filter(s => !hidden.includes(s.id)).length;
+          const ids = list.map(s => s.id);
+          return (
             <View key={name}>
-              <Text style={st.h2}>{name}</Text>
-              <View style={st.grid}>
-                {list.map(s => (
-                  <Swatch key={s.id} s={s} size={size} ticked={!hidden.includes(s.id)} onPress={() => toggle(s.id)} />
-                ))}
+              <View style={[st.row, {marginTop: 12}]}>
+                <Text style={[st.h2, {flex: 1, marginBottom: 0, marginTop: 0}]}>
+                  {name}
+                  {list.length ? ` · ${on} of ${list.length} shown` : ''}
+                </Text>
+                {list.length > 0 && <Btn small label="Show all" onPress={() => onChange(hidden.filter(h => !ids.includes(h)))} />}
+                {list.length > 0 && <Btn small label="Hide all" onPress={() => onChange([...hidden.filter(h => !ids.includes(h)), ...ids])} />}
               </View>
+              {list.length === 0 ? (
+                <Text style={st.p}>None yet. Put pictures in MyStyle/SuperCover/Backgrounds and open SuperCover again.</Text>
+              ) : (
+                <View style={st.grid}>
+                  {list.map(s => (
+                    <Swatch key={s.id} s={s} size={size} ticked={!hidden.includes(s.id)} onPress={() => toggle(s.id)} />
+                  ))}
+                </View>
+              )}
             </View>
-          ),
-        )}
-      </View>
-      <View style={{height: 40}} />
+          );
+        })}
+        <View style={{height: 40}} />
       </ScrollView>
     </View>
   );
@@ -220,12 +225,14 @@ export default function App(): React.JSX.Element {
   const [own, setOwn] = useState<Choice[]>([]);
   const [t1, setT1] = useState('');
   const [t2, setT2] = useState('Notes');
-  const [l1, setL1] = useState('Digital Memo Book');
-  const [l2, setL2] = useState('Made for Ideas');
+  const [l1, setL1] = useState('Those who can, write!');
+  const [l2, setL2] = useState('Supernote');
   const [caps, setCaps] = useState(true);
   const [style, setStyle] = useState<Choice>(STYLES[0]);
   const [text, setText] = useState<'white' | 'black'>('white');
   const [label, setLabel] = useState<'none' | 'band' | 'box'>('none');
+  const [ground, setGround] = useState<'black' | 'white'>('black');
+  const [frame, setFrame] = useState(true);
   const [name, setName] = useState('');
   const [nameEdited, setNameEdited] = useState(false);
   const [preview, setPreview] = useState('');
@@ -269,11 +276,8 @@ export default function App(): React.JSX.Element {
     N.writeText(CONFIG, JSON.stringify(c, null, 2)).catch(() => {});
   };
 
-  const pick = (s: Choice) => {
-    setStyle(s);
-    setText(s.text);
-    setLabel(s.label);
-  };
+  // picking a background changes only the background; every other choice stays
+  const pick = (s: Choice) => setStyle(s);
 
   const big = (s: string) => (caps ? s.toUpperCase() : s);
   const spec = async (w: number, h: number) => ({
@@ -287,6 +291,8 @@ export default function App(): React.JSX.Element {
     bgPath: style.path ? style.path : style.bg ? await bundledPath(style.bg) : '',
     text,
     label,
+    ground,
+    frame,
   });
 
   // redraw the preview a moment after the last change (kinder to e-ink than every keystroke)
@@ -308,7 +314,7 @@ export default function App(): React.JSX.Element {
     }, 700);
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, t1, t2, l1, l2, caps, style, text, label, page]);
+  }, [ready, t1, t2, l1, l2, caps, style, text, label, ground, frame, page]);
 
   useEffect(() => {
     if (!nameEdited) setName(fileName(t1, t2));
@@ -348,58 +354,85 @@ export default function App(): React.JSX.Element {
       />
     );
 
-  const pw = Math.min(Math.round(width * 0.36), 380);
-  const sw = Math.floor((width - 56) / (width > 800 ? 4 : 3)) - 18;
+  const wide = width > 800;
+  const pw = Math.min(Math.round(width * (wide ? 0.3 : 0.34)), 340);
+  const sw = Math.floor((width - 56) / (wide ? 5 : 4)) - 18;
+
+  const top = (
+    <View style={{flexDirection: 'row', marginTop: 12}}>
+      <View style={{width: pw, height: Math.round(pw * page.height / page.width), borderWidth: 1, borderColor: INK, marginRight: 20}}>
+        {preview ? <Image source={{uri: `file://${preview}`}} style={{flex: 1}} resizeMode="contain" fadeDuration={0} /> : <Text style={[st.p, {margin: 12}]}>{ready ? 'Drawing…' : 'Starting…'}</Text>}
+      </View>
+      <View style={{flex: 1}}>
+        <View style={{flexDirection: 'row'}}>
+          <View style={{flex: 1, marginRight: 10}}>
+            <Field label="Title" value={t1} onChange={setT1} placeholder="e.g. Work" />
+          </View>
+          <View style={{flex: 1}}>
+            <Field label="Second line" value={t2} onChange={setT2} placeholder="e.g. Notes" />
+          </View>
+        </View>
+        <Field label="Small line 1" value={l1} onChange={setL1} />
+        <Field label="Small line 2" value={l2} onChange={setL2} />
+      </View>
+    </View>
+  );
+  const options = (
+    <View style={{marginTop: 4}}>
+      <View style={st.row}>
+        <Text style={[st.label, st.optLabel]}>Title</Text>
+        <Btn small on={caps} label="CAPITALS" onPress={() => setCaps(true)} />
+        <Btn small on={!caps} label="As typed" onPress={() => setCaps(false)} />
+      </View>
+      <View style={st.row}>
+        <Text style={[st.label, st.optLabel]}>Letters</Text>
+        <Btn small on={text === 'white'} label="White" onPress={() => setText('white')} />
+        <Btn small on={text === 'black'} label="Black" onPress={() => setText('black')} />
+      </View>
+      <View style={st.row}>
+        <Text style={[st.label, st.optLabel]}>Behind title</Text>
+        <Btn small on={label === 'none'} label="Nothing" onPress={() => setLabel('none')} />
+        <Btn small on={label === 'band'} label="Full-width band" onPress={() => setLabel('band')} />
+        <Btn small on={label === 'box'} label="Box" onPress={() => setLabel('box')} />
+      </View>
+      {label !== 'none' && (
+        <View style={st.row}>
+          <Text style={[st.label, st.optLabel]}>{label === 'band' ? 'Band' : 'Box'}</Text>
+          <Btn small on={ground === 'black'} label="Black" onPress={() => setGround('black')} />
+          <Btn small on={ground === 'white'} label="White" onPress={() => setGround('white')} />
+          <Text style={[st.label, {marginLeft: 14, marginBottom: 0}]}>Frame </Text>
+          <Btn small on={frame} label="Framed" onPress={() => setFrame(true)} />
+          <Btn small on={!frame} label="Unframed" onPress={() => setFrame(false)} />
+        </View>
+      )}
+    </View>
+  );
+  const grid = (
+    <>
+      <View style={[st.row, {borderTopWidth: 2, borderColor: INK, paddingTop: 10, marginBottom: 10}]}>
+        <Text style={[st.h2, {flex: 1, marginBottom: 0, marginTop: 0}]}>Background: {style.name}</Text>
+        <Btn small label="Edit list" onPress={() => setScreen('styles')} />
+      </View>
+      <View style={st.grid}>
+        {visible.map(s => (
+          <Swatch key={s.id} s={s} size={sw} selected={s.id === style.id} onPress={() => pick(s)} />
+        ))}
+        {visible.length === 0 && <Text style={st.p}>Every background is hidden. Tap Edit list to show some.</Text>}
+      </View>
+      <Text style={st.small}>Previews look too dark? Refresh the screen.</Text>
+      <View style={{height: 40}} />
+    </>
+  );
+
   return (
     <View style={st.wrap}>
       <View style={st.bar}>
         <Text style={st.title}>SuperCover</Text>
-        <Btn label="Styles" onPress={() => setScreen('styles')} />
+        <Btn primary label={busy ? 'Saving…' : 'Save cover'} onPress={() => save(false)} />
         <Btn label="Close" onPress={() => PluginManager.closePluginView()} />
       </View>
-
-      <ScrollView style={{flex: 1}} keyboardShouldPersistTaps="handled">
-      <Text style={st.tip}>Tip: if the backgrounds look too dark, refresh the screen and the shades and patterns will show clearly.</Text>
-      <View style={{flexDirection: 'row'}}>
-        <View style={{width: pw, height: Math.round(pw * page.height / page.width), borderWidth: 1, borderColor: INK, marginRight: 20}}>
-          {preview ? <Image source={{uri: `file://${preview}`}} style={{flex: 1}} resizeMode="contain" fadeDuration={0} /> : <Text style={[st.p, {margin: 12}]}>{ready ? 'Drawing…' : 'Starting…'}</Text>}
-        </View>
-        <View style={{flex: 1}}>
-          <Field label="Title, first line" value={t1} onChange={setT1} placeholder="e.g. Work" />
-          <Field label="Title, second line" value={t2} onChange={setT2} placeholder="e.g. Notes" />
-          <Field label="Small line 1" value={l1} onChange={setL1} />
-          <Field label="Small line 2" value={l2} onChange={setL2} />
-          <View style={st.row}>
-            <Text style={st.label}>Title </Text>
-            <Btn small on={caps} label="CAPITALS" onPress={() => setCaps(true)} />
-            <Btn small on={!caps} label="As typed" onPress={() => setCaps(false)} />
-          </View>
-          <View style={st.row}>
-            <Text style={st.label}>Letters </Text>
-            <Btn small on={text === 'white'} label="White" onPress={() => setText('white')} />
-            <Btn small on={text === 'black'} label="Black" onPress={() => setText('black')} />
-          </View>
-          <View style={st.row}>
-            <Text style={st.label}>Behind </Text>
-            <Btn small on={label === 'none'} label="Nothing" onPress={() => setLabel('none')} />
-            <Btn small on={label === 'band'} label="Band" onPress={() => setLabel('band')} />
-            <Btn small on={label === 'box'} label="Box" onPress={() => setLabel('box')} />
-          </View>
-        </View>
-      </View>
-
-      <Text style={[st.h2, {marginTop: 10}]}>Background: {style.name}</Text>
-      <View style={{borderTopWidth: 2, borderBottomWidth: 2, borderColor: INK, paddingTop: 10}}>
-        <View style={st.grid}>
-          {visible.map(s => (
-            <Swatch key={s.id} s={s} size={sw} selected={s.id === style.id} onPress={() => pick(s)} />
-          ))}
-          {visible.length === 0 && <Text style={st.p}>Every style is switched off. Tap Styles to turn some on.</Text>}
-        </View>
-      </View>
-
-      <View style={[st.row, {marginTop: 10}]}>
-        <Text style={st.label}>File name </Text>
+      <View style={[st.row, {borderBottomWidth: 1, borderColor: '#999999', paddingBottom: 8}]}>
+        <Text style={st.label}>File </Text>
         <TextInput
           value={name}
           onChangeText={s => {
@@ -407,27 +440,33 @@ export default function App(): React.JSX.Element {
             setNameEdited(true);
           }}
           showSoftInputOnFocus
-          style={[st.input, {flex: 1, marginRight: 10}]}
+          style={[st.input, {flex: 1, marginRight: 8, minHeight: 48}]}
         />
-        <Text style={st.label}>.png</Text>
-      </View>
-      <View style={st.row}>
-        <Text style={[st.p, {flex: 1, marginBottom: 0}]} numberOfLines={2}>
-          Saves in: {shown(cfg.folder)}
-        </Text>
-        <Btn label="Change folder" onPress={() => setScreen('folder')} />
-        <Btn primary label={busy ? 'Saving…' : 'Save cover'} onPress={() => save(false)} />
+        <Text style={st.label}>.png in {shown(cfg.folder)}</Text>
+        <Btn small label="Change" onPress={() => setScreen('folder')} />
       </View>
       {confirm ? (
         <View style={[st.row, st.confirm]}>
           <Text style={[st.p, {flex: 1, marginBottom: 0}]}>{shown(confirm)} already exists.</Text>
-          <Btn primary label="Replace it" onPress={() => save(true)} />
-          <Btn label="Keep it" onPress={() => setConfirm('')} />
+          <Btn small on label="Replace it" onPress={() => save(true)} />
+          <Btn small label="Keep it" onPress={() => setConfirm('')} />
         </View>
       ) : null}
-      {msg ? <Text style={st.p}>{msg}</Text> : null}
-      <View style={{height: 40}} />
-      </ScrollView>
+      {msg ? <Text style={[st.p, st.status]}>{msg}</Text> : null}
+
+      {wide ? (
+        <>
+          {top}
+          {options}
+          <ScrollView style={{flex: 1}}>{grid}</ScrollView>
+        </>
+      ) : (
+        <ScrollView style={{flex: 1}} keyboardShouldPersistTaps="handled">
+          {top}
+          {options}
+          {grid}
+        </ScrollView>
+      )}
     </View>
   );
 }
@@ -445,11 +484,14 @@ const st = StyleSheet.create({
   row: {flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', marginBottom: 8},
   grid: {flexDirection: 'row', flexWrap: 'wrap'},
   btn: {borderWidth: 2, borderColor: INK, borderRadius: 10, paddingHorizontal: 18, paddingVertical: 10, marginLeft: 10, minHeight: 52, justifyContent: 'center'},
-  btnSmall: {paddingHorizontal: 12, paddingVertical: 6, minHeight: 44, marginLeft: 0, marginRight: 8},
+  btnSmall: {paddingHorizontal: 12, paddingVertical: 6, minHeight: 44, marginLeft: 0, marginRight: 8, marginBottom: 4},
   btnText: {fontSize: 21, color: INK, fontWeight: '600'},
   swName: {fontSize: 19, color: INK, marginTop: 4},
   tick: {position: 'absolute', right: 4, top: 4, width: 36, height: 36, borderWidth: 2, borderColor: INK, borderRadius: 18, alignItems: 'center', justifyContent: 'center'},
   folderRow: {minHeight: 64, justifyContent: 'center', borderBottomWidth: 1, borderColor: '#bbbbbb'},
   folderText: {fontSize: 23, color: INK},
-  confirm: {borderWidth: 2, borderColor: INK, borderRadius: 10, padding: 10, marginTop: 6},
+  confirm: {borderWidth: 2, borderColor: INK, borderRadius: 10, padding: 8, marginTop: 8},
+  status: {marginTop: 8, marginBottom: 0},
+  small: {fontSize: 17, color: INK},
+  optLabel: {width: 130, marginBottom: 0},
 });
